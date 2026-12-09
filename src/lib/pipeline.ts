@@ -2,6 +2,8 @@ import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { fetchSite, type SnapshotData } from "@/lib/fetcher";
 import { analyzeSite } from "@/lib/analyzer";
+import { synthesizeWithCodex, type CodexResult, type SynthesisInput } from "@/lib/codex";
+import { synthesizeWithGemini, isGeminiConfigured } from "@/lib/gemini";
 import { logAudit } from "@/lib/audit";
 
 import { connectionStepsFor as connectionSteps } from "@/lib/connection-steps";
@@ -163,21 +165,57 @@ export async function runAnalysisPipeline(runId: string) {
       include: { tool: true },
     });
 
+    // LLM synthesis — enriches prose fields; heuristic stays as fallback.
+    // Engine: LLM_ENGINE=gemini|codex|off (default: gemini if GEMINI_API_KEY, else codex)
+    let llmMeta: Prisma.InputJsonObject = { engine: "heuristic" };
+    let syn: CodexResult | null = null;
+    const synthesisInput: SynthesisInput = {
+      url: run.project.normalizedUrl,
+      businessContext: run.project.businessContext,
+      productSummary: analysis.productSummary,
+      inferredICP: analysis.inferredICP,
+      valueProposition: analysis.valueProposition,
+      offerAndPricing: analysis.offerAndPricing,
+      conversionPath: analysis.conversionPath,
+      brandFindings: analysis.brandFindings as unknown as Record<string, unknown>,
+      gtmStrategy: analysis.gtmStrategy,
+      recommendedChannels: analysis.recommendedChannels,
+      keyMetrics: analysis.keyMetrics,
+      findings: analysis.findings.map((f) => ({ category: f.category, title: f.title, summary: f.summary, confidence: f.confidence })),
+      tools: toolRecs.map((t) => ({ name: t.tool.name, category: t.tool.category })),
+      textExcerpt: snapshots.map((s) => s.textContent).join("\n").slice(0, 20000),
+    };
+    const enginePref = (process.env.LLM_ENGINE ?? "auto").toLowerCase();
+    const useGemini = enginePref === "gemini" || (enginePref === "auto" && isGeminiConfigured());
+    const useCodex = enginePref === "codex" || (enginePref === "auto" && !isGeminiConfigured());
+    if (enginePref !== "off" && (useGemini || useCodex)) {
+      const engineName = useGemini ? "gemini" : "codex-cli";
+      try {
+        syn = useGemini ? await synthesizeWithGemini(synthesisInput) : await synthesizeWithCodex(synthesisInput);
+        llmMeta = syn.data
+          ? { engine: engineName, tokensUsed: syn.tokensUsed }
+          : { engine: "heuristic", llmEngine: engineName, llmError: syn.error ?? "sin respuesta válida" };
+      } catch (e) {
+        llmMeta = { engine: "heuristic", llmEngine: engineName, llmError: e instanceof Error ? e.message : "error LLM" };
+      }
+    }
+    const llm = syn?.data ?? null;
+
     const content = {
-      executiveSummary: `${analysis.productSummary} Confianza del análisis: ${analysis.confidence}.`,
+      executiveSummary: llm?.executiveSummary ?? `${analysis.productSummary} Confianza del análisis: ${analysis.confidence}.`,
       product: {
-        summary: analysis.productSummary,
-        icp: analysis.inferredICP,
-        valueProposition: analysis.valueProposition,
-        offerAndPricing: analysis.offerAndPricing,
-        conversionPath: analysis.conversionPath,
+        summary: llm?.product?.summary ?? analysis.productSummary,
+        icp: llm?.product?.icp ?? analysis.inferredICP,
+        valueProposition: llm?.product?.valueProposition ?? analysis.valueProposition,
+        offerAndPricing: llm?.product?.offerAndPricing ?? analysis.offerAndPricing,
+        conversionPath: llm?.product?.conversionPath ?? analysis.conversionPath,
       },
       brand: analysis.brandFindings,
       gtm: {
-        strategy: analysis.gtmStrategy,
-        channels: analysis.recommendedChannels,
-        keyMetrics: analysis.keyMetrics,
-        differentiationSignals: analysis.differentiationSignals,
+        strategy: llm?.gtm?.strategy ?? analysis.gtmStrategy,
+        channels: llm?.gtm?.channels ?? analysis.recommendedChannels,
+        keyMetrics: llm?.gtm?.keyMetrics ?? analysis.keyMetrics,
+        differentiationSignals: llm?.gtm?.differentiationSignals ?? analysis.differentiationSignals,
       },
       tools: toolRecs.map((tr) => ({
         name: tr.tool.name,
@@ -191,27 +229,28 @@ export async function runAnalysisPipeline(runId: string) {
         status: "recommended",
       })),
       plan: {
-        d30: [
+        d30: llm?.plan?.d30 ?? [
           "Instalar analítica y CRM base.",
           "Corregir titular y CTA principal.",
           "Publicar una landing de conversión dedicada.",
         ],
-        d60: [
+        d60: llm?.plan?.d60 ?? [
           "Activar canal principal con presupuesto acotado.",
           "Medir CPL y tasa de calificación semanalmente.",
         ],
-        d90: [
+        d90: llm?.plan?.d90 ?? [
           "Revisar resultados y versionar la estrategia.",
           "Escalar el canal ganador y pausar el resto.",
         ],
       },
-      risks: analysis.risks,
+      risks: llm?.risks ?? analysis.risks,
       sources: analysis.evidenceSources,
       meta: {
         url: run.project.normalizedUrl,
         analyzedAt: new Date().toISOString(),
         pagesAnalyzed: snapshots.length,
         confidence: analysis.confidence,
+        llm: llmMeta,
       },
     };
 
