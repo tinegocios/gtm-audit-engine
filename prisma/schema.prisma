@@ -1,0 +1,300 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  client
+  analyst
+  admin
+}
+
+enum ProjectStatus {
+  draft
+  paid
+  analyzing
+  completed
+  failed
+}
+
+enum PaymentMethod {
+  mock
+  tangem_test
+  manual
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+enum AnalysisStatus {
+  queued
+  fetching
+  analyzing
+  synthesizing
+  completed
+  failed
+}
+
+enum Confidence {
+  high
+  medium
+  low
+}
+
+enum Priority {
+  high
+  medium
+  low
+}
+
+enum IntegrationType {
+  api
+  mcp
+  manual
+  simulated
+}
+
+enum ToolStatus {
+  active
+  planned
+  deprecated
+}
+
+enum ReportStatus {
+  draft
+  published
+}
+
+model Client {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  users    User[]
+  projects Project[]
+
+  @@map("clients")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  clientId     String?  @map("client_id")
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         Role     @default(client)
+  name         String
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  client   Client?  @relation(fields: [clientId], references: [id])
+  projects Project[]
+
+  @@index([clientId])
+  @@index([role])
+  @@map("users")
+}
+
+model Preview {
+  id            String   @id @default(cuid())
+  url           String
+  normalizedUrl String   @map("normalized_url")
+  contentJson   Json     @map("content_json")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("previews")
+}
+
+model Project {
+  id               String        @id @default(cuid())
+  publicToken      String?       @unique @default(cuid()) @map("public_token")
+  clientId         String        @map("client_id")
+  createdByUserId  String        @map("created_by_user_id")
+  url              String
+  normalizedUrl    String        @map("normalized_url")
+  businessContext  String?       @map("business_context")
+  status           ProjectStatus @default(draft)
+  createdAt        DateTime      @default(now()) @map("created_at")
+  updatedAt        DateTime      @updatedAt @map("updated_at")
+
+  client    Client         @relation(fields: [clientId], references: [id])
+  createdBy User           @relation(fields: [createdByUserId], references: [id])
+  payments  Payment[]
+  runs      AnalysisRun[]
+
+  @@index([clientId])
+  @@index([status])
+  @@index([normalizedUrl])
+  @@map("projects")
+}
+
+model Payment {
+  id                String        @id @default(cuid())
+  projectId         String        @map("project_id")
+  clientId          String        @map("client_id")
+  amount            Decimal       @db.Decimal(10, 2)
+  currency          String        @default("USD")
+  method            PaymentMethod @default(mock)
+  status            PaymentStatus @default(pending)
+  externalReference String?       @map("external_reference")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@index([projectId])
+  @@index([clientId])
+  @@index([status])
+  @@index([externalReference])
+  @@map("payments")
+}
+
+model AnalysisRun {
+  id          String         @id @default(cuid())
+  projectId   String         @map("project_id")
+  status      AnalysisStatus @default(queued)
+  error       String?
+  startedAt   DateTime?      @map("started_at")
+  finishedAt  DateTime?      @map("finished_at")
+  createdAt   DateTime       @default(now()) @map("created_at")
+
+  project       Project          @relation(fields: [projectId], references: [id])
+  snapshots     SiteSnapshot[]
+  findings      Finding[]
+  recommendations Recommendation[]
+  toolRecs      ToolRecommendation[]
+  report        Report?
+
+  @@index([projectId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("analysis_runs")
+}
+
+model SiteSnapshot {
+  id             String   @id @default(cuid())
+  analysisRunId  String   @map("analysis_run_id")
+  projectId      String   @map("project_id")
+  url            String
+  pageType       String   @default("other") @map("page_type")
+  html           String?
+  textContent    String   @map("text_content")
+  metadataJson   Json     @map("metadata_json")
+  fetchedAt      DateTime @default(now()) @map("fetched_at")
+
+  run AnalysisRun @relation(fields: [analysisRunId], references: [id])
+
+  @@index([analysisRunId])
+  @@index([projectId])
+  @@index([url])
+  @@map("site_snapshots")
+}
+
+model Finding {
+  id            String     @id @default(cuid())
+  analysisRunId String     @map("analysis_run_id")
+  category      String
+  title         String
+  summary       String
+  confidence    Confidence @default(medium)
+  evidenceJson  Json       @map("evidence_json")
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  run AnalysisRun @relation(fields: [analysisRunId], references: [id])
+
+  @@index([analysisRunId])
+  @@index([category])
+  @@index([confidence])
+  @@map("findings")
+}
+
+model Recommendation {
+  id            String     @id @default(cuid())
+  analysisRunId String     @map("analysis_run_id")
+  type          String
+  title         String
+  rationale     String
+  priority      Priority   @default(medium)
+  payloadJson   Json       @map("payload_json")
+  createdAt     DateTime   @default(now()) @map("created_at")
+
+  run AnalysisRun @relation(fields: [analysisRunId], references: [id])
+
+  @@index([analysisRunId])
+  @@map("recommendations")
+}
+
+model Tool {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  name            String
+  category        String
+  integrationType IntegrationType @map("integration_type")
+  status          ToolStatus     @default(active)
+  metadataJson    Json           @map("metadata_json")
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  recommendations ToolRecommendation[]
+
+  @@map("tools")
+}
+
+model ToolRecommendation {
+  id                  String   @id @default(cuid())
+  analysisRunId       String   @map("analysis_run_id")
+  toolId              String   @map("tool_id")
+  score               Decimal  @db.Decimal(5, 2)
+  reasonsJson         Json     @map("reasons_json")
+  connectionStepsJson Json     @map("connection_steps_json")
+  risksJson           Json     @map("risks_json")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  run  AnalysisRun @relation(fields: [analysisRunId], references: [id])
+  tool Tool        @relation(fields: [toolId], references: [id])
+
+  @@index([analysisRunId])
+  @@index([toolId])
+  @@map("tool_recommendations")
+}
+
+model Report {
+  id            String       @id @default(cuid())
+  analysisRunId String       @unique @map("analysis_run_id")
+  version       Int          @default(1)
+  status        ReportStatus @default(draft)
+  contentJson   Json         @map("content_json")
+  publishedAt   DateTime?    @map("published_at")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  run AnalysisRun @relation(fields: [analysisRunId], references: [id])
+
+  @@map("reports")
+}
+
+model AuditEvent {
+  id           String   @id @default(cuid())
+  actorUserId  String?  @map("actor_user_id")
+  clientId     String?  @map("client_id")
+  action       String
+  entityType   String   @map("entity_type")
+  entityId     String   @map("entity_id")
+  metadataJson Json     @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([clientId])
+  @@index([actorUserId])
+  @@index([entityType])
+  @@index([entityId])
+  @@index([createdAt])
+  @@map("audit_events")
+}

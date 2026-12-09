@@ -1,69 +1,78 @@
-import Image from "next/image";
+import Link from "next/link";
+import { getSessionUser } from "@/lib/session";
+import { Logo } from "@/components/logo";
+import { GtmOrbit } from "@/components/gtm-orbit";
+import { UrlAnalyzer } from "@/components/url-analyzer";
 
-export default function Home() {
+export default async function Home() {
+  const user = await getSessionUser();
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="flex flex-1 flex-col">
+      <header className="sticky top-0 z-50 border-b border-line bg-bg/60 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <Link href="/" className="flex items-center gap-2.5">
+            <Logo />
+            <span className="text-lg font-bold tracking-[0.4px]">GTM Audit Engine</span>
+          </Link>
+          <nav className="flex items-center gap-4 text-sm">
+            {user ? (
+              <>
+                <Link href="/dashboard" className="text-muted hover:text-ink">Dashboard</Link>
+                <Link href="/projects/new" className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-4 py-2 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110">Nueva auditoría</Link>
+              </>
+            ) : (
+              <>
+                <Link href="/login" className="text-muted hover:text-ink">Entrar</Link>
+                <Link href="/register" className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-4 py-2 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110">Registrarse</Link>
+              </>
+            )}
+          </nav>
+        </div>
+      </header>
+
+      <section className="mx-auto flex max-w-6xl flex-1 flex-col px-6 py-14">
+        <div className="text-center">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">Consultoría GTM digital</p>
+          <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
+            Conectamos tu producto con el cliente a través de <span className="bg-gradient-to-r from-accent to-accent-soft bg-clip-text text-transparent">AI</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
+            Pegamos la URL de tu sitio y en minutos tienes un diagnóstico GTM con la estrategia,
+            las herramientas exactas y la guía para conectarlas. Después, la plataforma opera tus canales y cobra por resultados.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
+
+        <UrlAnalyzer />
+
+        <div className="mt-8">
+          <GtmOrbit />
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <a href="#que-incluye" className="text-sm text-muted hover:text-ink">
+            Ver qué incluye el reporte ↓
           </a>
         </div>
-      </main>
-    </div>
+
+        <div id="que-incluye" className="mt-20 grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Diagnóstico de producto", "Propuesta de valor, ICP, oferta y camino de conversión inferidos del sitio."],
+            ["Auditoría de marca", "Claridad del mensaje, consistencia verbal/visual y riesgo de contenido genérico."],
+            ["Estrategia GTM", "Canales priorizados, métricas clave y plan de acción 30/60/90."],
+            ["Stack de herramientas", "Recomendaciones concretas con guía paso a paso de conexión."],
+          ].map(([title, desc]) => (
+            <div key={title} className="rounded-2xl border border-line bg-surface p-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+              <h3 className="font-semibold text-ink">{title}</h3>
+              <p className="mt-2 text-sm text-muted">{desc}</p>
+            </div>
+          ))}
+        </div>
+
+        <p className="mt-16 max-w-2xl text-sm text-muted">
+          Pago único de USD 5 por auditoría. Reporte web entregado automáticamente cuando el análisis termina.
+          Caso demo: tinegocios.com.
+        </p>
+      </section>
+    </main>
   );
 }
