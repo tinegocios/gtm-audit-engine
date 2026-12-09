@@ -46,7 +46,7 @@ export function ClaimForm({ previewId }: { previewId: string }) {
     <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-6">
       <h2 className="text-lg font-bold">Desbloquea el reporte completo</h2>
       <p className="mt-1 text-sm text-muted">
-        Análisis profundo del sitio + stack de herramientas con guía de conexión. <span className="font-semibold text-ink">USD 5</span> vía Tangem (modo demo).
+        Análisis profundo del sitio + stack de herramientas con guía de conexión. Déjanos tu correo y recibe el link del reporte.
       </p>
       <div className="mt-4 flex flex-col gap-3">
         <input
@@ -63,7 +63,7 @@ export function ClaimForm({ previewId }: { previewId: string }) {
           disabled={loading}
           className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-6 py-3 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110 disabled:opacity-60"
         >
-          {loading ? "Procesando pago…" : "Pagar USD 5 con Tangem"}
+          {loading ? "Generando tu reporte…" : "Quiero mi reporte completo"}
         </button>
         <p className="text-center text-xs text-muted">
           Sin registro obligatorio · El reporte queda en un link privado que puedes guardar o compartir.

@@ -36,7 +36,7 @@ export function UrlAnalyzer() {
           required
           value={url}
           onChange={(e) => setUrl(e.target.value)}
-          placeholder="https://tu-empresa.com"
+          placeholder="tusitio.com"
           className="w-full flex-1 rounded-xl bg-bg px-4 py-3 text-sm text-ink placeholder:text-muted focus:outline-none"
         />
         <button

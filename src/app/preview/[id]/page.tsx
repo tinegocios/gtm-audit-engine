@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { Logo } from "@/components/logo";
 import { ClaimForm } from "@/components/claim-form";
+import { ToolIcon } from "@/components/tool-icon";
 import type { PreviewContent } from "@/components/report-view";
 
 const CONFIDENCE_LABEL: Record<string, string> = { high: "alta", medium: "media", low: "baja" };
@@ -84,10 +85,13 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
               <p className="mt-2 text-sm text-muted">Selección preliminar del catálogo GTM. El reporte completo incluye el stack exacto con guía de conexión paso a paso.</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {c.suggestedTools.map((t) => (
-                  <div key={t.slug} className="rounded-xl border border-line bg-surface p-4">
-                    <p className="font-semibold text-ink">{t.name}</p>
-                    <p className="mt-0.5 text-xs uppercase tracking-wide text-muted">{t.category} · {t.integrationType}</p>
-                    {t.description && <p className="mt-2 text-sm text-muted">{t.description}</p>}
+                  <div key={t.slug} className="flex items-start gap-3 rounded-xl border border-line bg-surface p-4">
+                    <ToolIcon slug={t.slug} name={t.name} />
+                    <div>
+                      <p className="font-semibold text-ink">{t.name}</p>
+                      <p className="mt-0.5 text-xs uppercase tracking-wide text-muted">{t.category} · {t.integrationType}</p>
+                      {t.description && <p className="mt-2 text-sm text-muted">{t.description}</p>}
+                    </div>
                   </div>
                 ))}
               </div>

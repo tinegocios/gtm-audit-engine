@@ -16,9 +16,15 @@ const PRIVATE_HOST_PATTERNS = [
 export class UrlValidationError extends Error {}
 
 export function normalizeUrl(input: string): string {
+  let raw = input.trim();
+  // Accept bare domains ("example.com", "example.com:8080/path") by
+  // prepending https:// when no scheme is present.
+  if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(raw) && !/^https?:/i.test(raw)) {
+    raw = `https://${raw}`;
+  }
   let url: URL;
   try {
-    url = new URL(input.trim());
+    url = new URL(raw);
   } catch {
     throw new UrlValidationError("URL inválida");
   }

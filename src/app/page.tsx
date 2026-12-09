@@ -31,7 +31,13 @@ export default async function Home() {
       </header>
 
       <section className="mx-auto flex max-w-6xl flex-1 flex-col px-6 py-14">
-        <div className="text-center">
+        <div className="-mt-4">
+          <GtmOrbit />
+        </div>
+
+        <UrlAnalyzer />
+
+        <div className="mt-10 text-center">
           <p className="mb-4 text-sm font-semibold uppercase tracking-widest text-accent">Consultoría GTM digital</p>
           <h1 className="mx-auto max-w-3xl text-4xl font-bold leading-tight tracking-tight text-ink sm:text-5xl">
             Conectamos tu producto con el cliente a través de <span className="bg-gradient-to-r from-accent to-accent-soft bg-clip-text text-transparent">AI</span>
@@ -40,12 +46,6 @@ export default async function Home() {
             Pegamos la URL de tu sitio y en minutos tienes un diagnóstico GTM con la estrategia,
             las herramientas exactas y la guía para conectarlas. Después, la plataforma opera tus canales y cobra por resultados.
           </p>
-        </div>
-
-        <UrlAnalyzer />
-
-        <div className="mt-8">
-          <GtmOrbit />
         </div>
 
         <div className="mt-6 flex justify-center">
