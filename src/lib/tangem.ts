@@ -84,6 +84,46 @@ export function paymentRequestInfo(payment: {
   };
 }
 
+export type WalletOverview = {
+  address: string;
+  chainName: string;
+  chainId: number;
+  explorerUrl: string;
+  ethBalance: number | null;
+  usdcBalance: number | null;
+  error?: string;
+};
+
+// Read-only wallet overview for the public /wallet page.
+// ETH via eth_getBalance; USDC via balanceOf() eth_call on the token contract.
+export async function getWalletOverview(): Promise<WalletOverview> {
+  const base: WalletOverview = {
+    address: TANGEM_CONFIG.walletAddress,
+    chainName: TANGEM_CONFIG.chainName,
+    chainId: TANGEM_CONFIG.chainId,
+    explorerUrl: `https://sepolia.basescan.org/address/${TANGEM_CONFIG.walletAddress}`,
+    ethBalance: null,
+    usdcBalance: null,
+  };
+  if (!isTangemConfigured()) return { ...base, error: "Wallet no configurada" };
+
+  try {
+    const ethHex = await rpc<string>("eth_getBalance", [TANGEM_CONFIG.walletAddress, "latest"]);
+    base.ethBalance = Number(BigInt(ethHex)) / 1e18;
+  } catch {
+    base.error = "No se pudo leer ETH";
+  }
+
+  try {
+    const data = "0x70a08231" + TANGEM_CONFIG.walletAddress.toLowerCase().replace("0x", "").padStart(64, "0");
+    const raw = await rpc<string>("eth_call", [{ to: TANGEM_CONFIG.usdcAddress, data }, "latest"]);
+    base.usdcBalance = Number(BigInt(raw)) / 10 ** TANGEM_CONFIG.decimals;
+  } catch {
+    // USDC read failure is non-fatal
+  }
+  return base;
+}
+
 // Check chain for an incoming USDC transfer matching this payment's exact
 // amount to our wallet, after the payment was created. On match, mark paid.
 export async function verifyTangemPayment(paymentId: string): Promise<{ verified: boolean; txHash?: string; error?: string }> {
