@@ -73,9 +73,24 @@ export function ClaimForm({ previewId }: { previewId: string }) {
         <button
           type="submit"
           disabled={loading}
-          className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-6 py-3 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110 disabled:opacity-60"
+          className="animate-glow group flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-600 px-6 py-3 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] transition-transform hover:scale-[1.02] hover:brightness-110 disabled:opacity-60"
         >
-          {loading ? "Generando tu reporte…" : "Quiero mi reporte completo"}
+          {loading ? (
+            <>
+              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
+                <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+              Generando tu reporte…
+            </>
+          ) : (
+            <>
+              Quiero mi reporte completo
+              <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </>
+          )}
         </button>
         <p className="text-center text-xs text-muted">
           Sin registro obligatorio · El reporte queda en un link privado que puedes guardar o compartir.
