@@ -47,9 +47,17 @@ export function ClaimForm({ previewId }: { previewId: string }) {
   }
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-6">
-      <h2 className="text-lg font-bold">Desbloquea el reporte completo</h2>
-      <p className="mt-1 text-sm text-muted">
+    <form onSubmit={submit} className="relative rounded-2xl border border-accent/25 bg-surface p-6">
+      <div className="absolute -top-7 left-1/2 -translate-x-1/2">
+        <div className="animate-glow flex h-14 w-14 animate-float items-center justify-center rounded-2xl border border-accent/30 bg-gradient-to-br from-primary to-accent shadow-[0_10px_30px_rgba(56,189,248,0.35)]">
+          <svg viewBox="0 0 24 24" className="h-7 w-7 text-white" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="m2 7 10 6 10-6" />
+          </svg>
+        </div>
+      </div>
+      <h2 className="mt-3 text-center text-lg font-bold">Desbloquea el reporte completo</h2>
+      <p className="mt-1 text-center text-sm text-muted">
         Análisis profundo del sitio + stack de herramientas con guía de conexión. Ingresa tu correo para generar el reporte y abrir su enlace. Sin cobro en esta demo.
       </p>
       <div className="mt-4 flex flex-col gap-3">
