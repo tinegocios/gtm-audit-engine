@@ -35,7 +35,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </div>
 
       <footer className="mt-12 border-t border-line pt-6 text-xs text-muted">
-        Generado por GTM Audit Engine · auditoría automática con revisión humana disponible para analistas.
+        Generado por click.ai · auditoría automática con revisión humana disponible para analistas.
       </footer>
     </main>
   );

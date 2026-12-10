@@ -5,7 +5,7 @@ import { Logo } from "@/components/logo";
 import { WalletRefresh } from "@/components/wallet-refresh";
 import { getWalletOverview, getWalletActivity } from "@/lib/tangem";
 
-export const metadata = { title: "Wallet — GTM Audit Engine" };
+export const metadata = { title: "Wallet — click.ai" };
 
 function fmt(n: number | null, digits = 4) {
   if (n === null) return "—";

@@ -34,7 +34,7 @@ export default async function PublicReportPage({ params }: { params: Promise<{ t
             <ReportView content={report.contentJson as ReportContent} url={project.normalizedUrl} />
           </div>
           <footer className="mt-12 border-t border-line pt-6 text-xs text-muted">
-            Generado por GTM Audit Engine · guarda este link para volver a tu reporte.
+            Generado por click.ai · guarda este link para volver a tu reporte.
             <br />
             ¿Quieres que operemos tus canales y cobremos solo por resultados? Escríbenos.
           </footer>
