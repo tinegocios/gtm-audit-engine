@@ -51,12 +51,29 @@ export default async function Home() {
 
         <div id="que-incluye" className="mt-20 grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["Diagnóstico de producto", "Propuesta de valor, ICP, oferta y camino de conversión inferidos del sitio."],
-            ["Auditoría de marca", "Claridad del mensaje, consistencia verbal/visual y riesgo de contenido genérico."],
-            ["Estrategia GTM", "Canales priorizados, métricas clave y plan de acción 30/60/90."],
-            ["Stack de herramientas", "Recomendaciones concretas con guía paso a paso de conexión."],
-          ].map(([title, desc]) => (
-            <div key={title} className="rounded-2xl border border-line bg-surface p-6 text-left shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+            [
+              <svg key="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7"><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /><path d="M11 8v3l2 2" /></svg>,
+              "Diagnóstico de producto",
+              "Propuesta de valor, ICP, oferta y camino de conversión inferidos del sitio.",
+            ],
+            [
+              <svg key="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z" /><path d="m9 12 2 2 4-4" /></svg>,
+              "Auditoría de marca",
+              "Claridad del mensaje, consistencia verbal/visual y riesgo de contenido genérico.",
+            ],
+            [
+              <svg key="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7"><circle cx="6" cy="19" r="2.5" /><circle cx="18" cy="5" r="2.5" /><path d="M8.5 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5" /></svg>,
+              "Estrategia GTM",
+              "Canales priorizados, métricas clave y plan de acción 30/60/90.",
+            ],
+            [
+              <svg key="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className="h-7 w-7"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" /></svg>,
+              "Stack de herramientas",
+              "Recomendaciones concretas con guía paso a paso de conexión.",
+            ],
+          ].map(([icon, title, desc]) => (
+            <div key={title as string} className="flex flex-col items-center rounded-2xl border border-line bg-surface p-6 text-center shadow-[0_10px_30px_rgba(0,0,0,0.35)]">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-accent/10 text-accent">{icon}</div>
               <h3 className="font-semibold text-ink">{title}</h3>
               <p className="mt-2 text-sm text-muted">{desc}</p>
             </div>
