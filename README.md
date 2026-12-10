@@ -1,5 +1,11 @@
 # GTM Audit Engine
 
+Demo pública: https://click-ai-vlg5zbkk5a-uc.a.run.app
+
+Reporte de TiNegocios: https://click-ai-vlg5zbkk5a-uc.a.run.app/r/cmxguxdcj001201s6vwv6g9n0
+
+Tesorería: https://click-ai-vlg5zbkk5a-uc.a.run.app/wallet
+
 Demo del hackathon: convierte una URL pública en un diagnóstico de marca, estrategia de salida al mercado y stack de herramientas con guía de implementación.
 
 ## Estado funcional actual
@@ -29,7 +35,7 @@ Verificaciones: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
 ## Despliegue
 
-Google Cloud Run + Cloud SQL + Secret Manager en el proyecto `click-ai-devfest-20261209`. Instrucciones y estado verificado: `../docs/google-cloud-deploy.md`. La página de GitHub Pages es un coming soon y no sustituye el servicio funcional.
+Google Cloud Run + Cloud SQL + Secret Manager en el proyecto `click-ai-devfest-20261209`. Estado y alcance: `docs/IMPLEMENTACION.md`; recursos verificados: `docs/deployment-result.json`. La página de GitHub Pages enlaza la aplicación funcional.
 
 Repositorio: https://github.com/tinegocios/gtm-audit-engine
 

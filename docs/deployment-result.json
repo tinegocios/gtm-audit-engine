@@ -1,0 +1,19 @@
+{
+  "project": "click-ai-devfest-20261209",
+  "region": "us-central1",
+  "service": "click-ai",
+  "url": "https://click-ai-vlg5zbkk5a-uc.a.run.app",
+  "revision": "click-ai-00002-zhk",
+  "cloudSql": "click-ai-devfest-20261209:us-central1:click-ai-db",
+  "image": "us-central1-docker.pkg.dev/click-ai-devfest-20261209/click-ai/web:20261210005522",
+  "buildId": "aca9d550-777e-40ff-ac59-568ef87b7791",
+  "health": {
+    "status": "ok",
+    "database": "connected"
+  },
+  "reportReady": true,
+  "reportUrl": "https://click-ai-vlg5zbkk5a-uc.a.run.app/r/cmxguxdcj001201s6vwv6g9n0",
+  "model": "gemma-4-26b-a4b-it",
+  "walletBalanceUsdc": 20,
+  "kaggleSubmitted": false
+}
