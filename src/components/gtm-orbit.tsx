@@ -79,6 +79,9 @@ export function GtmOrbit() {
             <stop offset="0%" stopColor="#38bdf8" />
             <stop offset="100%" stopColor="#22c55e" />
           </linearGradient>
+          <clipPath id="coreClip">
+            <circle cx={CX} cy={CY} r={50} />
+          </clipPath>
         </defs>
 
         {/* orbit ring */}
@@ -110,19 +113,16 @@ export function GtmOrbit() {
         <NodeCard x={NODE_LEFT_X} y={CY} title="Tu producto" subtitle="web · oferta · marca" accent="#38bdf8" />
         <NodeCard x={NODE_RIGHT_X} y={CY} title="Tu cliente" subtitle="lead → reunión → venta" accent="#22c55e" />
 
-        {/* AI core */}
+        {/* product logo core */}
         <circle cx={CX} cy={CY} r={86} fill="url(#coreGlow)" />
         <circle cx={CX} cy={CY} r={52} fill="#10192d" stroke="#38bdf8" strokeOpacity={0.5} strokeWidth={1.5} />
+        <g clipPath="url(#coreClip)">
+          <image href="/logo.jpg" x={CX - 56} y={CY - 56} width={112} height={112} preserveAspectRatio="xMidYMid slice" />
+        </g>
         <circle cx={CX} cy={CY} r={52} fill="none" stroke="#38bdf8" strokeWidth={1.5} opacity={0.4}>
           <animate attributeName="r" values="52;64;52" dur="2.8s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="0.5;0;0.5" dur="2.8s" repeatCount="indefinite" />
         </circle>
-        <text x={CX} y={CY - 2} textAnchor="middle" fontSize={17} fontWeight={800} fill="#e6edf6">
-          AI
-        </text>
-        <text x={CX} y={CY + 16} textAnchor="middle" fontSize={9.5} fill="#aab4c3">
-          GTM engine
-        </text>
 
         {/* traveling pulse product -> client */}
         <circle r={5} fill="#22c55e">
