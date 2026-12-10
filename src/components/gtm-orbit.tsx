@@ -50,17 +50,15 @@ function Chip({ tool, index }: { tool: (typeof TOOLS)[number]; index: number }) 
   );
 }
 
-function NodeCard({ x, y, title, subtitle, accent }: { x: number; y: number; title: string; subtitle: string; accent: string }) {
+function CharacterNode({ x, title, subtitle, image, description }: { x: number; title: string; subtitle: string; image: string; description: string }) {
   return (
-    <g transform={`translate(${x},${y})`}>
-      <rect x={-72} y={-34} width={144} height={68} rx={14} fill="#10192d" stroke="rgba(255,255,255,0.14)" />
-      <rect x={-72} y={-34} width={144} height={4} rx={2} fill={accent} />
-      <text x={0} y={-4} textAnchor="middle" fontSize={14} fontWeight={800} fill="#e6edf6">
-        {title}
-      </text>
-      <text x={0} y={16} textAnchor="middle" fontSize={10.5} fill="#aab4c3">
-        {subtitle}
-      </text>
+    <g transform={`translate(${x},0)`}>
+      <image href={image} x={-88} y={32} width={176} height={306} preserveAspectRatio="xMidYMid meet">
+        <title>{description}</title>
+      </image>
+      <rect x={-78} y={342} width={156} height={46} rx={14} fill="#10192d" fillOpacity={0.9} stroke="rgba(56,189,248,0.22)" />
+      <text x={0} y={361} textAnchor="middle" fontSize={14} fontWeight={800} fill="#e6edf6">{title}</text>
+      <text x={0} y={378} textAnchor="middle" fontSize={10.5} fill="#aab4c3">{subtitle}</text>
     </g>
   );
 }
@@ -68,7 +66,7 @@ function NodeCard({ x, y, title, subtitle, accent }: { x: number; y: number; tit
 export function GtmOrbit() {
   return (
     <div className="relative w-full">
-      <svg viewBox="0 0 1000 420" className="h-auto w-full" role="img" aria-label="Herramientas GTM orbitando el núcleo de IA que conecta producto y cliente">
+      <svg viewBox="0 0 1000 420" className="h-auto w-full" role="img" aria-label="Un emprendedor ofrece su producto a la izquierda y una cliente lo recibe a la derecha, conectados por click.ai y herramientas GTM">
         <defs>
           <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.55" />
@@ -110,8 +108,8 @@ export function GtmOrbit() {
         </path>
 
         {/* endpoint nodes */}
-        <NodeCard x={NODE_LEFT_X} y={CY} title="Tu producto" subtitle="web · oferta · marca" accent="#38bdf8" />
-        <NodeCard x={NODE_RIGHT_X} y={CY} title="Tu cliente" subtitle="lead → reunión → venta" accent="#22c55e" />
+        <CharacterNode x={NODE_LEFT_X} title="Tu producto" subtitle="web · oferta · marca" image="/hero/entrepreneur.png" description="Emprendedor ofreciendo su producto hacia el centro" />
+        <CharacterNode x={NODE_RIGHT_X} title="Tu cliente" subtitle="lead → reunión → venta" image="/hero/customer.png" description="Cliente recibiendo el producto desde el centro" />
 
         {/* product logo core */}
         <circle cx={CX} cy={CY} r={86} fill="url(#coreGlow)" />
