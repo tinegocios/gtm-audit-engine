@@ -40,6 +40,9 @@ async function main() {
   }
   console.log(`Tools: ${TOOL_CATALOG.length}`);
 
+  // Public deployments seed the catalog without creating known demo credentials.
+  if (process.env.SEED_CATALOG_ONLY === "1") return;
+
   // Demo users
   const password = await bcrypt.hash("demo1234", 10);
   const demoClient = await prisma.client.upsert({

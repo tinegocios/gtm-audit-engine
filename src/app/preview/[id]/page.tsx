@@ -5,9 +5,11 @@ import { prisma } from "@/lib/db";
 import { Logo } from "@/components/logo";
 import { ClaimForm } from "@/components/claim-form";
 import { ToolIcon } from "@/components/tool-icon";
+import { ScoreGauge, KpiCard, SignalList, ConfidenceMeter, LevelChip, HBars } from "@/components/charts";
 import type { PreviewContent } from "@/components/report-view";
 
 const CONFIDENCE_LABEL: Record<string, string> = { high: "alta", medium: "media", low: "baja" };
+const RISK_LABEL: Record<string, string> = { low: "bajo", medium: "medio", high: "alto" };
 
 export default async function PreviewPage({ params }: { params: Promise<{ id: string }> }) {
   await connection();
@@ -15,6 +17,15 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const preview = await prisma.preview.findUnique({ where: { id } });
   if (!preview) notFound();
   const c = preview.contentJson as unknown as PreviewContent;
+
+  const signalsOk = (c.signals ?? []).filter((s) => s.present).length;
+  const channels = c.recommendedChannels ?? [];
+  const channelItems = channels.map((ch, i) => ({
+    label: ch,
+    value: channels.length - i,
+    display: `#${i + 1}`,
+    color: i === 0 ? "#38bdf8" : "#2563eb",
+  }));
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 py-10">
@@ -29,7 +40,40 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
           <h1 className="mt-2 break-all text-3xl font-bold">{c.url}</h1>
           <p className="mt-2 text-sm text-muted">
             {c.pagesAnalyzed ?? 1} página analizada · confianza {CONFIDENCE_LABEL[c.confidence ?? ""] ?? c.confidence ?? "—"}
+            {c.llm?.engine === "gemini" ? " · sintetizado con IA" : ""}
           </p>
+
+          {/* KPIs principales */}
+          <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-line bg-surface p-4">
+              <ScoreGauge score={c.brandScore ?? 0} label="Puntaje de marca" />
+            </div>
+            <KpiCard
+              label="Señales de conversión"
+              value={`${signalsOk}/${c.signals?.length ?? 0}`}
+              hint="Elementos clave detectados en la home"
+              tone={signalsOk >= 5 ? "good" : signalsOk >= 3 ? "warn" : "bad"}
+            />
+            <KpiCard
+              label="Canales recomendados"
+              value={channels.length}
+              hint="Prioridad de activación GTM"
+              tone="accent"
+            />
+            <KpiCard
+              label="Riesgo de mensaje genérico"
+              value={<LevelChip level={c.genericRisk} label={RISK_LABEL[c.genericRisk ?? ""] ?? c.genericRisk} />}
+              hint="Prob. contenido AI"
+              tone={c.genericRisk === "low" ? "good" : c.genericRisk === "high" ? "bad" : "warn"}
+            />
+          </section>
+
+          {c.insight && (
+            <div className="mt-6 rounded-2xl border border-accent/25 bg-accent/5 p-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-accent">Insight principal</p>
+              <p className="mt-2 text-base font-medium leading-relaxed text-ink">{c.insight}</p>
+            </div>
+          )}
 
           {c.productSummary && (
             <section className="mt-8">
@@ -38,20 +82,11 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
             </section>
           )}
 
-          <section className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <p className="text-3xl font-bold text-ink">{c.brandScore ?? "—"}<span className="text-base font-normal text-muted">/100</span></p>
-              <p className="mt-1 text-xs text-muted">Puntaje de marca (preview)</p>
-            </div>
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <p className="text-sm font-semibold text-ink">{c.genericRisk ?? "—"}</p>
-              <p className="mt-1 text-xs text-muted">Riesgo de mensaje genérico</p>
-            </div>
-            <div className="rounded-xl border border-line bg-surface p-4">
-              <p className="text-sm font-semibold text-ink">{c.aiLikelihood ?? "—"}</p>
-              <p className="mt-1 text-xs text-muted">Probabilidad de contenido AI</p>
-            </div>
-          </section>
+          {c.signals && c.signals.length > 0 && (
+            <section className="mt-8">
+              <SignalList signals={c.signals} />
+            </section>
+          )}
 
           {c.topFindings && c.topFindings.length > 0 && (
             <section className="mt-8">
@@ -59,22 +94,24 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
               <div className="mt-4 flex flex-col gap-3">
                 {c.topFindings.map((f) => (
                   <div key={f.title} className="rounded-xl border border-line bg-surface p-4">
-                    <p className="font-semibold text-ink">{f.title}</p>
+                    <div className="flex items-start justify-between gap-3">
+                      <p className="font-semibold text-ink">{f.title}</p>
+                      <ConfidenceMeter confidence={f.confidence} />
+                    </div>
                     <p className="mt-1 text-sm text-muted">{f.summary}</p>
-                    <p className="mt-2 text-xs uppercase tracking-wide text-accent">{f.category} · confianza {CONFIDENCE_LABEL[f.confidence] ?? f.confidence}</p>
+                    <p className="mt-2 text-xs uppercase tracking-wide text-accent">{f.category}</p>
                   </div>
                 ))}
               </div>
             </section>
           )}
 
-          {c.recommendedChannels && c.recommendedChannels.length > 0 && (
+          {channels.length > 0 && (
             <section className="mt-8">
               <h2 className="border-b border-line pb-2 text-xl font-bold">Canales que probablemente funcionan</h2>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {c.recommendedChannels.map((ch) => (
-                  <span key={ch} className="rounded-full border border-line bg-surface px-4 py-1.5 text-sm text-ink">{ch}</span>
-                ))}
+              <p className="mt-2 text-sm text-muted">Ordenados por prioridad sugerida para este negocio.</p>
+              <div className="mt-4 rounded-xl border border-line bg-surface p-5">
+                <HBars items={channelItems} />
               </div>
             </section>
           )}
@@ -114,3 +151,5 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
     </main>
   );
 }
+
+

@@ -1,3 +1,6 @@
+import { ToolIcon } from "@/components/tool-icon";
+import { ScoreGauge, KpiCard, SignalList, LevelChip, HBars } from "@/components/charts";
+
 export type ReportContent = {
   executiveSummary?: string;
   product?: { summary?: string; icp?: string; valueProposition?: string; offerAndPricing?: string; conversionPath?: string };
@@ -7,7 +10,9 @@ export type ReportContent = {
   plan?: { d30?: string[]; d60?: string[]; d90?: string[] };
   risks?: string[];
   sources?: { url: string; pageType: string; title?: string }[];
-  meta?: { url?: string; analyzedAt?: string; pagesAnalyzed?: number; confidence?: string };
+  signals?: { key: string; label: string; present: boolean; detail: string }[];
+  findingsByCategory?: { category: string; count: number }[];
+  meta?: { url?: string; analyzedAt?: string; pagesAnalyzed?: number; confidence?: string; llm?: { engine?: string; tokensUsed?: number | null } };
 };
 
 export type PreviewTool = {
@@ -23,15 +28,18 @@ export type PreviewTool = {
 export type PreviewContent = {
   url: string;
   productSummary?: string;
+  insight?: string | null;
   brandScore?: number;
   genericRisk?: string;
   aiLikelihood?: string;
   recommendedChannels?: string[];
+  signals?: { key: string; label: string; present: boolean; detail: string }[];
   topFindings?: { category: string; title: string; summary: string; confidence: string }[];
   suggestedTools?: PreviewTool[];
   fullReportIncludes?: string[];
   pagesAnalyzed?: number;
   confidence?: string;
+  llm?: { engine?: string; tokensUsed?: number | null; llmError?: string };
 };
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -61,8 +69,16 @@ export function ReportView({ content: c, url }: { content: ReportContent; url: s
         <h1 className="mt-1 break-all text-3xl font-bold">{c.meta?.url ?? url}</h1>
         <p className="mt-2 text-sm text-muted">
           {c.meta?.pagesAnalyzed ?? 0} páginas analizadas · confianza {c.meta?.confidence ?? "—"} · {c.meta?.analyzedAt ? new Date(c.meta.analyzedAt).toLocaleString("es-MX") : ""}
+          {c.meta?.llm?.engine === "gemini" ? " · síntesis IA" : ""}
         </p>
       </header>
+
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <KpiCard label="Páginas analizadas" value={c.meta?.pagesAnalyzed ?? 0} tone="accent" />
+        <KpiCard label="Confianza del análisis" value={c.meta?.confidence ?? "—"} />
+        <KpiCard label="Hallazgos" value={c.findingsByCategory?.reduce((a, f) => a + f.count, 0) ?? 0} hint="detallados con evidencia" />
+        <KpiCard label="Herramientas recomendadas" value={c.tools?.length ?? 0} hint="del catálogo GTM" tone="good" />
+      </div>
 
       <Section title="1. Resumen ejecutivo">
         <p className="text-sm leading-relaxed text-ink">{c.executiveSummary}</p>
@@ -77,17 +93,41 @@ export function ReportView({ content: c, url }: { content: ReportContent; url: s
       </Section>
 
       <Section title="3. Diagnóstico de marca">
-        <div className="rounded-xl border border-line bg-surface p-4">
-          <p className="text-3xl font-bold text-ink">{c.brand?.score ?? "—"}<span className="text-base font-normal text-muted">/100</span></p>
-          <p className="mt-1 text-xs text-muted">Puntaje de marca</p>
+        <div className="grid gap-6 sm:grid-cols-[auto_1fr]">
+          <ScoreGauge score={c.brand?.score ?? 0} label="Puntaje de marca" />
+          <div className="flex flex-col justify-center gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Riesgo genérico</span>
+              <LevelChip level={c.brand?.genericRisk} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted">Prob. contenido AI</span>
+              <LevelChip level={c.brand?.aiGeneratedLikelihood?.level} />
+            </div>
+          </div>
         </div>
         <Field label="Identidad verbal" value={c.brand?.verbalIdentity} />
         <Field label="Identidad visual" value={c.brand?.visualIdentity} />
-        <Field label="Riesgo genérico" value={c.brand?.genericRisk} />
-        <Field label="Probabilidad de contenido AI" value={c.brand?.aiGeneratedLikelihood ? `${c.brand.aiGeneratedLikelihood.level} — ${c.brand.aiGeneratedLikelihood.justification}` : undefined} />
+        {c.signals && c.signals.length > 0 && (
+          <div className="mt-6">
+            <SignalList signals={c.signals} />
+          </div>
+        )}
       </Section>
 
       <Section title="4. Estrategia GTM">
+        {c.findingsByCategory && c.findingsByCategory.length > 0 && (
+          <div className="mb-5 rounded-xl border border-line bg-surface p-5">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">Hallazgos por categoría</p>
+            <HBars
+              items={c.findingsByCategory.map((f) => ({
+                label: f.category,
+                value: f.count,
+                display: `${f.count}`,
+              }))}
+            />
+          </div>
+        )}
         <Field label="Estrategia" value={c.gtm?.strategy} />
         {c.gtm?.channels && c.gtm.channels.length > 0 && (
           <div className="mt-3">
@@ -119,8 +159,12 @@ export function ReportView({ content: c, url }: { content: ReportContent; url: s
         <div className="flex flex-col gap-4">
           {(c.tools ?? []).map((t) => (
             <details key={t.slug} className="rounded-xl border border-line bg-surface p-4">
-              <summary className="cursor-pointer font-semibold">
-                {t.name} <span className="ml-2 text-xs font-normal text-muted">{t.category} · {t.integrationType} · score {t.score}</span>
+              <summary className="flex cursor-pointer items-center gap-3 font-semibold">
+                <ToolIcon slug={t.slug} name={t.name} size={28} />
+                <span>
+                  {t.name}{" "}
+                  <span className="ml-2 text-xs font-normal text-muted">{t.category} · {t.integrationType} · score {t.score}</span>
+                </span>
               </summary>
               <div className="mt-3 text-sm">
                 <p className="font-medium text-ink">Por qué aplica</p>

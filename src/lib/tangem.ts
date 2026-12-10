@@ -6,7 +6,7 @@ import { logAudit } from "@/lib/audit";
 
 export const TANGEM_CONFIG = {
   walletAddress: process.env.TANGEM_WALLET_ADDRESS ?? "",
-  rpcUrl: process.env.TANGEM_RPC_URL ?? "https://sepolia.base.org",
+  rpcUrl: process.env.TANGEM_RPC_URL ?? "https://base-sepolia.api.onfinality.io/public",
   usdcAddress: process.env.TANGEM_USDC_ADDRESS ?? "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
   chainName: process.env.TANGEM_CHAIN_NAME ?? "Base Sepolia",
   chainId: Number(process.env.TANGEM_CHAIN_ID ?? "84532"),
@@ -18,24 +18,54 @@ export function isTangemConfigured() {
   return /^0x[a-fA-F0-9]{40}$/.test(TANGEM_CONFIG.walletAddress);
 }
 
+export type WalletTransfer = {
+  txHash: string;
+  from: string;
+  to: string;
+  amount: number;
+  timestamp: number | null;
+  blockNumber: number;
+};
+
 const TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
 const BLOCKS_PER_POLL_WINDOW = 40_000; // ~22h on Base Sepolia (2s blocks)
+const ACTIVITY_BLOCK_RANGE = 30_000; // ~16h de historial para /wallet
+const ACTIVITY_MAX_LOGS = 25;
 
 function padAddress(addr: string) {
   return "0x" + addr.toLowerCase().replace("0x", "").padStart(64, "0");
 }
 
-async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const res = await fetch(TANGEM_CONFIG.rpcUrl, {
+// Public Base Sepolia RPCs — primary from env, rest as fallbacks (free endpoints flap).
+const RPC_FALLBACKS = [
+  "https://base-sepolia.api.onfinality.io/public",
+  "https://base-sepolia.gateway.tenderly.co",
+];
+
+async function rpcOnce(url: string, method: string, params: unknown[]): Promise<unknown> {
+  const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`RPC ${res.status}`);
-  const json = (await res.json()) as { result?: T; error?: { message: string } };
+  const json = (await res.json()) as { result?: unknown; error?: { message: string } };
   if (json.error) throw new Error(json.error.message);
-  return json.result as T;
+  return json.result;
+}
+
+async function rpc<T>(method: string, params: unknown[]): Promise<T> {
+  const urls = [TANGEM_CONFIG.rpcUrl, ...RPC_FALLBACKS.filter((u) => u !== TANGEM_CONFIG.rpcUrl)];
+  let lastErr: unknown = null;
+  for (const url of urls) {
+    try {
+      return (await rpcOnce(url, method, params)) as T;
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error("Todos los RPC fallaron");
 }
 
 async function blockTimestamp(blockNumber: string): Promise<number> {
@@ -122,6 +152,71 @@ export async function getWalletOverview(): Promise<WalletOverview> {
     // USDC read failure is non-fatal
   }
   return base;
+}
+
+// Recent USDC transfers touching the wallet (in & out), for the /wallet activity feed.
+export async function getWalletActivity(): Promise<{ transfers: WalletTransfer[]; error?: string }> {
+  if (!isTangemConfigured()) return { transfers: [], error: "Wallet no configurada" };
+
+  type Log = { transactionHash: string; blockNumber: string; topics: string[]; data: string };
+  const walletTopic = padAddress(TANGEM_CONFIG.walletAddress);
+
+  try {
+    const latestHex = await rpc<string>("eth_blockNumber", []);
+    const latest = parseInt(latestHex, 16);
+    const fromBlock = Math.max(0, latest - ACTIVITY_BLOCK_RANGE);
+    const range = {
+      address: TANGEM_CONFIG.usdcAddress,
+      fromBlock: "0x" + fromBlock.toString(16),
+      toBlock: "latest",
+    };
+
+    const [incoming, outgoing] = await Promise.all([
+      rpc<Log[]>("eth_getLogs", [{ ...range, topics: [TRANSFER_TOPIC, null, walletTopic] }]),
+      rpc<Log[]>("eth_getLogs", [{ ...range, topics: [TRANSFER_TOPIC, walletTopic, null] }]),
+    ]);
+
+    const seen = new Set<string>();
+    const transfers: WalletTransfer[] = [];
+    for (const log of [...incoming, ...outgoing]) {
+      const key = `${log.transactionHash}:${log.topics[2] ?? ""}`;
+      if (seen.has(key) || log.topics.length < 3) continue;
+      seen.add(key);
+      const from = "0x" + log.topics[1].slice(-40);
+      const to = "0x" + log.topics[2].slice(-40);
+      const amount = Number(BigInt(log.data)) / 10 ** TANGEM_CONFIG.decimals;
+      transfers.push({
+        txHash: log.transactionHash,
+        from,
+        to,
+        amount,
+        timestamp: null,
+        blockNumber: parseInt(log.blockNumber, 16),
+      });
+    }
+
+    transfers.sort((a, b) => b.blockNumber - a.blockNumber);
+    const top = transfers.slice(0, ACTIVITY_MAX_LOGS);
+
+    // Block timestamps for display (bounded unique blocks)
+    const blocks = [...new Set(top.map((t) => t.blockNumber))].slice(0, 15);
+    const ts = await Promise.all(
+      blocks.map(async (b) => {
+        try {
+          const blk = await rpc<{ timestamp: string } | null>("eth_getBlockByNumber", ["0x" + b.toString(16), false]);
+          return [b, blk ? parseInt(blk.timestamp, 16) : null] as const;
+        } catch {
+          return [b, null] as const;
+        }
+      }),
+    );
+    const tsMap = new Map(ts);
+    for (const t of top) t.timestamp = tsMap.get(t.blockNumber) ?? null;
+
+    return { transfers: top };
+  } catch (e) {
+    return { transfers: [], error: e instanceof Error ? e.message : "Error consultando actividad" };
+  }
 }
 
 // Check chain for an incoming USDC transfer matching this payment's exact

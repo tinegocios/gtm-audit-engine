@@ -3,6 +3,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { fetchHomePage, type SnapshotData } from "@/lib/fetcher";
 import { analyzeSite } from "@/lib/analyzer";
 import { connectionStepsFor } from "@/lib/connection-steps";
+import { synthesizePreviewWithGemini, isGeminiConfigured } from "@/lib/gemini";
 
 export class PreviewError extends Error {}
 
@@ -53,14 +54,40 @@ export async function createPreview(rawUrl: string) {
       }),
   ).slice(0, 6);
 
+  // Light LLM synthesis of the home page — enriches prose/KPIs; heuristic stays as fallback.
+  let llm: Awaited<ReturnType<typeof synthesizePreviewWithGemini>>["data"] = null;
+  let llmMeta: Prisma.InputJsonObject = { engine: "heuristic" };
+  const enginePref = (process.env.LLM_ENGINE ?? "auto").toLowerCase();
+  if (enginePref !== "off" && isGeminiConfigured()) {
+    const res = await synthesizePreviewWithGemini({
+      url: normalized,
+      productSummary: analysis.productSummary,
+      valueProposition: analysis.valueProposition,
+      conversionPath: analysis.conversionPath,
+      brandScore: analysis.brandFindings.score,
+      genericRisk: analysis.brandFindings.genericRisk,
+      aiLikelihood: analysis.brandFindings.aiGeneratedLikelihood.level,
+      recommendedChannels: analysis.recommendedChannels,
+      findings: analysis.findings.slice(0, 6).map((f) => ({ category: f.category, title: f.title, summary: f.summary, confidence: f.confidence })),
+      signals: analysis.signals,
+      textExcerpt: snapshot.textContent ?? "",
+    });
+    llm = res.data;
+    llmMeta = res.data
+      ? { engine: "gemini", tokensUsed: res.tokensUsed }
+      : { engine: "heuristic", llmEngine: "gemini", llmError: res.error ?? "sin respuesta válida" };
+  }
+
   const content = {
     url: normalized,
-    productSummary: analysis.productSummary,
-    brandScore: analysis.brandFindings.score,
-    genericRisk: analysis.brandFindings.genericRisk,
-    aiLikelihood: analysis.brandFindings.aiGeneratedLikelihood.level,
-    recommendedChannels: analysis.recommendedChannels,
-    topFindings: analysis.findings.slice(0, 4).map((f) => ({ category: f.category, title: f.title, summary: f.summary, confidence: f.confidence })),
+    productSummary: llm?.productSummary ?? analysis.productSummary,
+    insight: llm?.insight ?? null,
+    brandScore: llm?.brandScore ?? analysis.brandFindings.score,
+    genericRisk: llm?.genericRisk ?? analysis.brandFindings.genericRisk,
+    aiLikelihood: llm?.aiLikelihood ?? analysis.brandFindings.aiGeneratedLikelihood.level,
+    recommendedChannels: llm?.recommendedChannels?.length ? llm.recommendedChannels : analysis.recommendedChannels,
+    signals: analysis.signals,
+    topFindings: (llm?.topFindings?.length ? llm.topFindings : analysis.findings.slice(0, 4).map((f) => ({ category: f.category, title: f.title, summary: f.summary, confidence: f.confidence }))),
     suggestedTools,
     fullReportIncludes: [
       "Diagnóstico completo del producto e ICP",
@@ -71,6 +98,7 @@ export async function createPreview(rawUrl: string) {
     ],
     pagesAnalyzed: 1,
     confidence: analysis.confidence,
+    llm: llmMeta,
   };
 
   return prisma.preview.create({

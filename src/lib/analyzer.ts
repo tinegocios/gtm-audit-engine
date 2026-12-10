@@ -66,6 +66,7 @@ export interface AnalysisOutput {
   keyMetrics: string[];
   risks: string[];
   confidence: "high" | "medium" | "low";
+  signals: { key: string; label: string; present: boolean; detail: string }[];
   findings: { category: string; title: string; summary: string; confidence: "high" | "medium" | "low"; evidence: Record<string, unknown> }[];
   recommendations: { type: string; title: string; rationale: string; priority: "high" | "medium" | "low"; payload: Record<string, unknown> }[];
   toolCategories: string[];
@@ -198,6 +199,57 @@ export function analyzeSite(input: { url: string; businessContext?: string | nul
     !hasCTA ? "Sin CTA claro: definir una acción primaria." : "",
   ].filter(Boolean) as string[];
 
+  const signals = [
+    {
+      key: "valueProp",
+      label: "Propuesta de valor clara",
+      present: !!(h1 || description),
+      detail: h1 ? `Titular: "${h1.slice(0, 80)}"` : "Sin titular ni descripción que explique qué ofrece el negocio.",
+    },
+    {
+      key: "cta",
+      label: "CTA de conversión visible",
+      present: hasCTA,
+      detail: hasCTA ? `${meta.ctaLinks?.length ?? 0} enlaces/CTAs detectados.` : "No se detectaron llamadas a la acción claras.",
+    },
+    {
+      key: "contact",
+      label: "Canal de contacto",
+      present: hasContact,
+      detail: hasContact ? "Email, teléfono o página de contacto presente." : "Sin email, teléfono ni página de contacto detectados.",
+    },
+    {
+      key: "pricing",
+      label: "Oferta o precios visibles",
+      present: hasPricing,
+      detail: hasPricing ? "Señales de precios u oferta detectadas." : "Sin estructura de precios visible.",
+    },
+    {
+      key: "socialProof",
+      label: "Prueba social",
+      present: hasSocialProof,
+      detail: hasSocialProof ? "Testimonios, clientes o casos de éxito mencionados." : "Sin testimonios ni casos de clientes visibles.",
+    },
+    {
+      key: "content",
+      label: "Contenido suficiente",
+      present: !thinContent,
+      detail: `${wordCount} palabras en la home${thinContent ? " — contenido escaso para SEO" : ""}.`,
+    },
+    {
+      key: "editorial",
+      label: "Blog o contenido editorial",
+      present: hasBlog,
+      detail: hasBlog ? "Sección de blog/noticias detectada." : "Sin blog ni sección editorial.",
+    },
+    {
+      key: "structure",
+      label: "Navegación estructurada",
+      present: hasMultiplePages || (meta.internalLinks?.length ?? 0) > 5,
+      detail: `${snapshots.length} página(s) analizada(s), ${meta.internalLinks?.length ?? 0} enlaces internos en home.`,
+    },
+  ];
+
   const findings = [
     {
       category: "product",
@@ -289,6 +341,7 @@ export function analyzeSite(input: { url: string; businessContext?: string | nul
     keyMetrics,
     risks,
     confidence: snapshots.length > 1 && !thinContent ? "high" : "medium",
+    signals,
     findings,
     recommendations,
     toolCategories,

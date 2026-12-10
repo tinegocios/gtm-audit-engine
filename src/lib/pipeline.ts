@@ -244,6 +244,13 @@ export async function runAnalysisPipeline(runId: string) {
         ],
       },
       risks: llm?.risks ?? analysis.risks,
+      signals: analysis.signals,
+      findingsByCategory: Object.entries(
+        analysis.findings.reduce<Record<string, number>>((acc, f) => {
+          acc[f.category] = (acc[f.category] ?? 0) + 1;
+          return acc;
+        }, {}),
+      ).map(([category, count]) => ({ category, count })),
       sources: analysis.evidenceSources,
       meta: {
         url: run.project.normalizedUrl,

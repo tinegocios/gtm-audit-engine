@@ -44,12 +44,12 @@ export function UrlAnalyzer() {
           disabled={loading}
           className="shrink-0 rounded-xl bg-gradient-to-r from-primary to-primary-600 px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110 disabled:opacity-60"
         >
-          {loading ? "Analizando…" : "Analizar gratis"}
+          {loading ? "Analizando con IA…" : "Analizar gratis"}
         </button>
       </div>
       {error && <p className="mt-3 text-center text-sm text-red-400">{error}</p>}
       <p className="mt-3 text-center text-xs text-muted">
-        Vista previa inmediata · Reporte completo por USD 5 · Sin registro obligatorio
+        Vista previa inmediata con IA · Reporte completo solo con tu email · Sin registro obligatorio
       </p>
     </form>
   );

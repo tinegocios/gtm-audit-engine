@@ -4,16 +4,8 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { Logo } from "@/components/logo";
 import { PrintButton } from "@/components/print-button";
-import { ReportPoller } from "@/components/report-poller";
+import { AnalysisProgress } from "@/components/analysis-progress";
 import { ReportView, type ReportContent } from "@/components/report-view";
-
-const RUN_LABELS: Record<string, string> = {
-  queued: "En cola…",
-  fetching: "Leyendo tu sitio…",
-  analyzing: "Analizando producto y marca…",
-  synthesizing: "Generando estrategia y stack de herramientas…",
-  failed: "El análisis falló",
-};
 
 export default async function PublicReportPage({ params }: { params: Promise<{ token: string }> }) {
   await connection();
@@ -48,18 +40,19 @@ export default async function PublicReportPage({ params }: { params: Promise<{ t
           </footer>
         </>
       ) : (
-        <div className="mt-16 flex flex-col items-center text-center">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-line border-t-accent" />
+        <div className="mt-10 flex flex-col items-center text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-accent/30 bg-accent/10">
+            <svg className="h-7 w-7 animate-spin text-accent" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" strokeOpacity="0.2" strokeWidth="3" />
+              <path d="M22 12a10 10 0 0 0-10-10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            </svg>
+          </div>
           <h1 className="mt-6 text-2xl font-bold">Generando tu reporte GTM</h1>
           <p className="mt-2 max-w-md text-sm text-muted">
-            {run ? (RUN_LABELS[run.status] ?? "Procesando…") : "Iniciando análisis…"}
-            {run?.error ? ` — ${run.error}` : ""}
+            Esto tarda entre 30 y 90 segundos. Puedes dejar esta página abierta; el reporte aparecerá solo.
           </p>
-          <p className="mt-6 text-xs text-muted">
-            Puedes dejar esta página abierta; el reporte aparecerá solo. También puedes volver después con este link.
-          </p>
-          <code className="mt-4 rounded-lg border border-line bg-surface px-4 py-2 text-xs text-accent">/r/{token}</code>
-          <ReportPoller token={token} />
+          <AnalysisProgress token={token} initialStatus={run?.status ?? "queued"} />
+          <code className="mt-6 rounded-lg border border-line bg-surface px-4 py-2 text-xs text-accent">/r/{token}</code>
         </div>
       )}
     </main>
