@@ -64,8 +64,8 @@ export default async function Home() {
         </div>
 
         <p className="mt-16 max-w-2xl text-sm text-muted">
-          Demo sin cobro. El reporte web se abre mediante un enlace cuando termina el análisis.
-          Caso demo: tinegocios.com.
+          Pega la URL de cualquier sitio y obtén en minutos un diagnóstico GTM con IA:
+          producto, marca, canales y el stack exacto de herramientas.
         </p>
       </section>
     </main>
