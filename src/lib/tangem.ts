@@ -23,6 +23,8 @@ export type WalletTransfer = {
   from: string;
   to: string;
   amount: number;
+  amountRaw?: string;
+  logIndex?: string;
   timestamp: number | null;
   blockNumber: number;
 };
@@ -158,7 +160,7 @@ export async function getWalletOverview(): Promise<WalletOverview> {
 export async function getWalletActivity(): Promise<{ transfers: WalletTransfer[]; error?: string }> {
   if (!isTangemConfigured()) return { transfers: [], error: "Wallet no configurada" };
 
-  type Log = { transactionHash: string; blockNumber: string; topics: string[]; data: string };
+  type Log = { transactionHash: string; blockNumber: string; logIndex: string; topics: string[]; data: string };
   const walletTopic = padAddress(TANGEM_CONFIG.walletAddress);
 
   try {
@@ -179,7 +181,7 @@ export async function getWalletActivity(): Promise<{ transfers: WalletTransfer[]
     const seen = new Set<string>();
     const transfers: WalletTransfer[] = [];
     for (const log of [...incoming, ...outgoing]) {
-      const key = `${log.transactionHash}:${log.topics[2] ?? ""}`;
+      const key = `${log.transactionHash}:${log.logIndex}`;
       if (seen.has(key) || log.topics.length < 3) continue;
       seen.add(key);
       const from = "0x" + log.topics[1].slice(-40);
@@ -190,6 +192,8 @@ export async function getWalletActivity(): Promise<{ transfers: WalletTransfer[]
         from,
         to,
         amount,
+        amountRaw: BigInt(log.data).toString(),
+        logIndex: log.logIndex,
         timestamp: null,
         blockNumber: parseInt(log.blockNumber, 16),
       });
@@ -199,7 +203,7 @@ export async function getWalletActivity(): Promise<{ transfers: WalletTransfer[]
     const top = transfers.slice(0, ACTIVITY_MAX_LOGS);
 
     // Block timestamps for display (bounded unique blocks)
-    const blocks = [...new Set(top.map((t) => t.blockNumber))].slice(0, 15);
+    const blocks = [...new Set(top.map((t) => t.blockNumber))].slice(0, ACTIVITY_MAX_LOGS);
     const ts = await Promise.all(
       blocks.map(async (b) => {
         try {

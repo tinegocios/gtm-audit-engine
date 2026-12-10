@@ -9,8 +9,8 @@ Demo del hackathon: convierte una URL pública en un diagnóstico de marca, estr
 - El backend conserva registros y endpoints de pagos mock de la versión anterior. La demo debe ejecutarse con `PAYMENT_MODE=mock`; la confirmación interna no mueve dinero. El cobro Tangem/test no se presenta como flujo terminado ni activo.
 - Gemma 4 (`gemma-4-26b-a4b-it`) sintetiza la vista previa y el reporte mediante la API de Google. `LLM_ENGINE=gemini` nombra el adaptador, no el modelo. Si falla el proveedor, se registra el fallback heurístico; no todos los campos son generación del LLM: también hay extracción y señales deterministas.
 - Reporte con evidencias, confianza, estrategia, catálogo de herramientas y pasos sugeridos. Las herramientas recomendadas no se conectan automáticamente.
-- `/wallet`: tesorería demo de 43 movimientos ficticios, ingresos, capital y gastos por proveedor; gráficos de saldo, flujo diario y distribución de gastos; filtros y exportación CSV. Los importes son ejemplos, no precios ni cargos reales.
-- La sección on-chain de `/wallet` consulta Base Sepolia por RPC público. Sus saldos y transferencias no se suman al libro simulado. Se recibieron 20 USDC de prueba desde Circle; no se efectuaron pagos a proveedores.
+- `/wallet`: tesorería derivada exclusivamente de transferencias USDC de Base Sepolia por RPC. KPIs de saldo actual y flujos del historial; gráficos de flujo neto, entradas/salidas diarias y egresos por destinatario; filtros y CSV con hashes verificables. Conserva seis decimales. No contiene movimientos inventados.
+- Historial limitado a hasta 25 eventos de las últimas ~16 horas, no es contabilidad histórica completa. Gas ETH se muestra como saldo aparte. Se recibieron 20 USDC de prueba desde Circle; no se efectuaron pagos a proveedores. Una transferencia por sí sola no acredita un gasto de LLM o Cloud.
 - Integración Tangem: dirección configurada y lectura de la blockchain; no se afirma firma desde el hardware, ejecución MCP ni pagos autónomos.
 
 ## Desarrollo local

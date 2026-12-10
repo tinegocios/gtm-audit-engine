@@ -29,11 +29,11 @@ export default async function WalletPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">Tesorería crypto</p>
         <h1 className="mt-2 text-3xl font-bold">Tesorería de la plataforma</h1>
         <p className="mt-2 text-sm text-muted">
-          Wallet Tangem · <span className="font-semibold text-ink">{w.chainName}</span> · se actualiza cada 30s
+          Wallet monitoreada · <span className="font-semibold text-ink">{w.chainName}</span> · se actualiza cada 30s
         </p>
       </div>
 
-      <TreasuryDashboard />
+      <TreasuryDashboard transfers={activity.transfers} address={w.address} balance={w.usdcBalance} error={activity.error} />
 
       <section className="mt-12 border-t border-line pt-8" aria-label="Wallet on-chain">
         <h2 className="text-xl font-bold">Wallet on-chain · Base Sepolia</h2>
