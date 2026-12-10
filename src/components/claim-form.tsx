@@ -28,12 +28,16 @@ export function ClaimForm({ previewId }: { previewId: string }) {
         const payRes = await fetch(`/api/public/payments/${paymentId}/confirm`, { method: "POST" });
         if (!payRes.ok) {
           const pay = await payRes.json();
-          throw new Error(pay.error ?? "No se pudo confirmar el pago");
+          throw new Error(pay.error ?? "No se pudo habilitar el reporte");
         }
       }
 
       // Trigger full analysis (idempotent: returns existing run if active)
-      await fetch(`/api/public/projects/${projectId}/analyze`, { method: "POST" });
+      const analysisRes = await fetch(`/api/public/projects/${projectId}/analyze`, { method: "POST" });
+      if (!analysisRes.ok) {
+        const analysis = await analysisRes.json();
+        throw new Error(analysis.error ?? "No se pudo iniciar el análisis");
+      }
 
       router.push(`/r/${publicToken}`);
     } catch (err) {
@@ -46,7 +50,7 @@ export function ClaimForm({ previewId }: { previewId: string }) {
     <form onSubmit={submit} className="rounded-2xl border border-line bg-surface p-6">
       <h2 className="text-lg font-bold">Desbloquea el reporte completo</h2>
       <p className="mt-1 text-sm text-muted">
-        Análisis profundo del sitio + stack de herramientas con guía de conexión. Déjanos tu correo y recibe el link del reporte.
+        Análisis profundo del sitio + stack de herramientas con guía de conexión. Ingresa tu correo para generar el reporte y abrir su enlace. Sin cobro en esta demo.
       </p>
       <div className="mt-4 flex flex-col gap-3">
         <input

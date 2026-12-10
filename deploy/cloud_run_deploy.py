@@ -147,7 +147,7 @@ def main():
          '--port=8080','--cpu=1','--memory=1Gi','--concurrency=8','--timeout=600',
          '--min-instances=0','--max-instances=1','--no-cpu-throttling',
          '--execution-environment=gen2','--add-cloudsql-instances='+connection,
-         '--set-env-vars=LLM_ENGINE=gemini,GEMINI_MODEL=gemma-4-26b-a4b-it,PAYMENT_MODE=mock',
+         '--set-env-vars=LLM_ENGINE=gemini,GEMINI_MODEL=gemma-4-26b-a4b-it,PAYMENT_MODE=mock,TANGEM_WALLET_ADDRESS=0x35906833317a9d43066c97Af8C78B147Bc4CDb22,TANGEM_CHAIN_ID=84532,TANGEM_RPC_URL=https://base-sepolia.api.onfinality.io/public',
          '--set-secrets=DATABASE_URL=click-ai-database:latest,SESSION_SECRET=click-ai-session:latest,GEMINI_API_KEY=click-ai-gemini:latest'])
     url = call(['run','services','describe',SERVICE,'--region='+REGION,'--format=value(status.url)']).stdout.strip()
     if not url.startswith('https://'):

@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GTM Audit Engine
 
-## Getting Started
+Demo del hackathon: convierte una URL pública en un diagnóstico de marca, estrategia de salida al mercado y stack de herramientas con guía de implementación.
 
-First, run the development server:
+## Estado funcional actual
+
+- URL → vista previa de la home con KPIs y señales de conversión → correo → reporte completo en un enlace.
+- No hay pasarela ni pantalla de pago en el flujo público actual. Se genera el reporte sin cobrar. El correo identifica el proyecto; no hay envío de email implementado.
+- El backend conserva registros y endpoints de pagos mock de la versión anterior. La demo debe ejecutarse con `PAYMENT_MODE=mock`; la confirmación interna no mueve dinero. El cobro Tangem/test no se presenta como flujo terminado ni activo.
+- Gemma 4 (`gemma-4-26b-a4b-it`) sintetiza la vista previa y el reporte mediante la API de Google. `LLM_ENGINE=gemini` nombra el adaptador, no el modelo. Si falla el proveedor, se registra el fallback heurístico; no todos los campos son generación del LLM: también hay extracción y señales deterministas.
+- Reporte con evidencias, confianza, estrategia, catálogo de herramientas y pasos sugeridos. Las herramientas recomendadas no se conectan automáticamente.
+- `/wallet`: tesorería demo de 43 movimientos ficticios, ingresos, capital y gastos por proveedor; gráficos de saldo, flujo diario y distribución de gastos; filtros y exportación CSV. Los importes son ejemplos, no precios ni cargos reales.
+- La sección on-chain de `/wallet` consulta Base Sepolia por RPC público. Sus saldos y transferencias no se suman al libro simulado. Se recibieron 20 USDC de prueba desde Circle; no se efectuaron pagos a proveedores.
+- Integración Tangem: dirección configurada y lectura de la blockchain; no se afirma firma desde el hardware, ejecución MCP ni pagos autónomos.
+
+## Desarrollo local
+
+Node.js 24, pnpm 11.1.2 y PostgreSQL. Copiar `.env.example` a `.env` y completar secretos localmente; nunca subir `.env` a Git.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm db:generate
+pnpm exec prisma migrate deploy --config prisma7.config.ts
+pnpm seed
+pnpm dev --port 3001
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Verificaciones: `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Despliegue
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Google Cloud Run + Cloud SQL + Secret Manager en el proyecto `click-ai-devfest-20261209`. Instrucciones y estado verificado: `../docs/google-cloud-deploy.md`. La página de GitHub Pages es un coming soon y no sustituye el servicio funcional.
 
-## Learn More
+Repositorio: https://github.com/tinegocios/gtm-audit-engine
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Video: https://www.youtube.com/watch?v=LZHsSi4hXq8

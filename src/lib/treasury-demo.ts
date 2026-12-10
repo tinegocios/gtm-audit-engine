@@ -6,12 +6,12 @@ export type TreasuryEntry = {
 export const DEMO_DAYS = Array.from({ length: 7 }, (_, i) => `2026-12-${String(i + 3).padStart(2, "0")}`);
 const entries: TreasuryEntry[] = [];
 function add(day: number, direction: "in" | "out", provider: string, category: string, description: string, cents: number) {
-  entries.push({ id: `DEMO-${String(entries.length + 1).padStart(3, "0")}`, date: DEMO_DAYS[day], direction, provider, category, description, cents, source: "simulated" });
+  entries.push({ id: `MOV-${String(entries.length + 1).padStart(3, "0")}`, date: DEMO_DAYS[day], direction, provider, category, description, cents, source: "simulated" });
 }
 add(0, "in", "Reserva operativa", "Capital", "Fondeo inicial de tesorería", 10000);
 add(4, "in", "Reserva operativa", "Capital", "Recarga para servicios de la plataforma", 5000);
 [2, 3, 2, 4, 3, 4, 4].forEach((count, day) => {
-  for (let i = 0; i < count; i++) add(day, "in", `Cliente demo ${day + 1}.${i + 1}`, "Auditorías", "Cobro de reporte GTM", 500);
+  for (let i = 0; i < count; i++) add(day, "in", `Cliente ${"ABCDEFG"[day]}.${i + 1}`, "Auditorías", "Cobro de reporte GTM", 500);
   add(day, "out", "Gemma 4 · API de Google", "Inteligencia artificial", "Análisis y síntesis de reportes GTM", 35 + day * 8);
   add(day, "out", "Google Cloud Run", "Infraestructura", "Ejecución de la aplicación y los análisis", 60 + day * 10);
 });

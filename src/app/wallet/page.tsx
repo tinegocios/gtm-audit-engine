@@ -29,15 +29,15 @@ export default async function WalletPage() {
         <p className="text-sm font-semibold uppercase tracking-widest text-accent">Tesorería crypto</p>
         <h1 className="mt-2 text-3xl font-bold">Tesorería de la plataforma</h1>
         <p className="mt-2 text-sm text-muted">
-          Wallet Tangem · <span className="font-semibold text-ink">{w.chainName}</span> (testnet) · se actualiza cada 30s
+          Wallet Tangem · <span className="font-semibold text-ink">{w.chainName}</span> · se actualiza cada 30s
         </p>
       </div>
 
       <TreasuryDashboard />
 
-      <section className="mt-12 border-t border-line pt-8" aria-label="Wallet on-chain de prueba">
+      <section className="mt-12 border-t border-line pt-8" aria-label="Wallet on-chain">
         <h2 className="text-xl font-bold">Wallet on-chain · Base Sepolia</h2>
-        <p className="mt-2 text-sm text-muted">Saldos y transferencias de la blockchain de prueba. Estos fondos no tienen valor monetario y no se suman a la tesorería simulada.</p>
+        <p className="mt-2 text-sm text-muted">Saldos y transferencias registradas en la blockchain. Estos fondos no tienen valor monetario.</p>
       {w.error && (
         <div className="mt-6 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-300">
           {w.error}
@@ -65,7 +65,7 @@ export default async function WalletPage() {
             Ver en explorer ↗
           </a>
           <span className="text-muted">·</span>
-          <span className="text-muted">Dirección configurada para recibir USDC de prueba.</span>
+          <span className="text-muted">Dirección de recepción de USDC.</span>
         </div>
       </div>
 
@@ -76,7 +76,7 @@ export default async function WalletPage() {
         </div>
         {activity.error && <p className="mt-3 text-sm text-amber-300">{activity.error}</p>}
         {!activity.error && activity.transfers.length === 0 && (
-          <p className="mt-3 text-sm text-muted">Sin movimientos todavía. Los pagos de auditorías y transferencias de prueba aparecerán aquí.</p>
+          <p className="mt-3 text-sm text-muted">Sin movimientos todavía. Los pagos de auditorías y transferencias aparecerán aquí.</p>
         )}
         {activity.transfers.length > 0 && (
           <div className="mt-4 flex flex-col divide-y divide-line">
