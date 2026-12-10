@@ -46,3 +46,16 @@ body {
 }
 .animate-float { animation: float-y 3s ease-in-out infinite; }
 .animate-glow { animation: glow-pulse 2.4s ease-in-out infinite; }
+
+@keyframes cta-gradient {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.btn-cta {
+  background: linear-gradient(90deg, #2563eb, #38bdf8, #a78bfa, #2563eb);
+  background-size: 300% 100%;
+  animation: cta-gradient 4s ease infinite, glow-pulse 2.4s ease-in-out infinite;
+}
+.btn-cta:hover {
+  filter: brightness(1.12);
+}

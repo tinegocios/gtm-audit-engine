@@ -73,7 +73,7 @@ export function ClaimForm({ previewId }: { previewId: string }) {
         <button
           type="submit"
           disabled={loading}
-          className="animate-glow group flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-primary-600 px-6 py-3 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] transition-transform hover:scale-[1.02] hover:brightness-110 disabled:opacity-60"
+          className="btn-cta group flex items-center justify-center gap-2 rounded-full px-6 py-3 font-semibold text-white shadow-[0_10px_25px_rgba(56,189,248,0.4)] transition-transform hover:scale-[1.03] disabled:opacity-60"
         >
           {loading ? (
             <>

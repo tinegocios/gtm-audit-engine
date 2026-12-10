@@ -40,3 +40,7 @@ Google Cloud Run + Cloud SQL + Secret Manager en el proyecto `click-ai-devfest-2
 Repositorio: https://github.com/tinegocios/gtm-audit-engine
 
 Video: https://www.youtube.com/watch?v=LZHsSi4hXq8
+
+## Actualizaciones manuales desde GitHub
+
+Procedimiento: [Despliegue desde el repositorio](docs/DESPLIEGUE-DESDE-REPO.md). Cloud Build toma el commit de `main` directamente de GitHub al ejecutar `python3 deploy/update_from_repo.py` desde Cloud Shell. No hay despliegue automático por push. Reutiliza Cloud SQL y secretos; el modo de actualización omite migraciones y seed.
