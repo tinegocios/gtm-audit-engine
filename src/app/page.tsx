@@ -15,15 +15,10 @@ export default async function Home() {
             <span className="text-lg font-bold tracking-[0.4px]">GTM Audit Engine</span>
           </Link>
           <nav className="flex items-center gap-4 text-sm"><Link href="/wallet" className="text-muted hover:text-ink">Tesorería</Link>
-            {user ? (
+            {user && (
               <>
                 <Link href="/dashboard" className="text-muted hover:text-ink">Dashboard</Link>
                 <Link href="/projects/new" className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-4 py-2 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110">Nueva auditoría</Link>
-              </>
-            ) : (
-              <>
-                <Link href="/login" className="text-muted hover:text-ink">Entrar</Link>
-                <Link href="/register" className="rounded-full bg-gradient-to-r from-primary to-primary-600 px-4 py-2 font-semibold text-white shadow-[0_10px_20px_rgba(37,99,235,0.35)] hover:brightness-110">Registrarse</Link>
               </>
             )}
           </nav>
