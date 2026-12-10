@@ -14,7 +14,7 @@ export default async function Home() {
             <Logo />
             <span className="text-lg font-bold tracking-[0.4px]">GTM Audit Engine</span>
           </Link>
-          <nav className="flex items-center gap-4 text-sm">
+          <nav className="flex items-center gap-4 text-sm"><Link href="/wallet" className="text-muted hover:text-ink">Tesorería</Link>
             {user ? (
               <>
                 <Link href="/dashboard" className="text-muted hover:text-ink">Dashboard</Link>
@@ -44,7 +44,7 @@ export default async function Home() {
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg text-muted">
             Pegamos la URL de tu sitio y en minutos tienes un diagnóstico GTM con la estrategia,
-            las herramientas exactas y la guía para conectarlas. Después, la plataforma opera tus canales y cobra por resultados.
+            las herramientas exactas y la guía para conectarlas. La operación de canales por resultados es la siguiente etapa del producto.
           </p>
         </div>
 
@@ -69,7 +69,7 @@ export default async function Home() {
         </div>
 
         <p className="mt-16 max-w-2xl text-sm text-muted">
-          Pago único de USD 5 por auditoría. Reporte web entregado automáticamente cuando el análisis termina.
+          Demo sin cobro. El reporte web se abre mediante un enlace cuando termina el análisis.
           Caso demo: tinegocios.com.
         </p>
       </section>

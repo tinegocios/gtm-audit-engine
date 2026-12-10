@@ -15,7 +15,7 @@ const geistMono = Geist_Mono({
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "GTM Audit Engine — Auditoría GTM por USD 5",
+  title: "GTM Audit Engine — Análisis GTM con Gemma 4",
   description: "Análisis profundo de tu sitio web con estrategia GTM, auditoría de marca y stack de herramientas recomendado.",
 };
 

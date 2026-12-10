@@ -94,7 +94,7 @@ def main():
     password = private_value('postgres-password', lambda: secrets.token_urlsafe(36))
     private_value('session-secret', lambda: secrets.token_hex(48))
     flags = PRIVATE / 'sql-create.json'
-    flags.write_text(json.dumps({'root-password':password}))
+    flags.write_text(json.dumps({'--root-password':password}))
     flags.chmod(0o600)
     if call(['sql','instances','describe',INSTANCE], check=False).returncode:
         step('Iniciar PostgreSQL pequeño (asíncrono)', ['sql','instances','create',INSTANCE,
