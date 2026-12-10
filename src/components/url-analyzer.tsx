@@ -87,7 +87,9 @@ export function UrlAnalyzer() {
             <div
               className="h-full rounded-full bg-gradient-to-r from-primary via-accent to-primary"
               style={{
-                width: `${((step + 1) / LOADING_STEPS.length) * 100}%`,
+                // nunca llega a 100%: cada etapa avanza suave hasta ~92% y espera la respuesta real
+                width: `${Math.min(92, ((step + 0.85) / LOADING_STEPS.length) * 100)}%`,
+                transition: "width 1.4s ease",
                 backgroundSize: "200% 100%",
                 animation: "shimmer-bar 2s linear infinite",
               }}
